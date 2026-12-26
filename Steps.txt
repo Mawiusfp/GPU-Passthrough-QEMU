@@ -1,0 +1,37 @@
+sudo nano /etc/default/limine
+ 
+ADD between quiet and nowatchdog inside KERNEL_CMDLINE:
+ 
+amd_iommu=on iommu=pt video=efifb:off
+ 
+sudo limine-update
+ 
+sudo pacman -S sbctl
+sudo sbctl create-keys
+sudo sbctl enroll-keys -m
+sudo sbctl sign -s /boot/EFI/limine/limine_x64.efi
+sudo sbctl sign-all
+ 
+sudo limine-mkinitcpio
+ 
+sudo nano /etc/mkinitcpio.conf
+ 
+ADD inside MODULES(...)
+ 
+vfio_pci vfio vfio_iommu_type1
+ 
+sudo pacman -S qemu-full libvirt virt-manager virt-viewer dnsmasq edk2-ovmf swtpm
+sudo systemctl enable --now libvirtd
+sudo usermod -aG libvirt,kvm "$USER"
+sudo virsh net-start default
+sudo virsh net-autostart default
+sudo virsh net-info default
+ 
+sudo pacman -S --needed openssh
+sudo systemctl enable --now sshd.service
+ 
+regedit > HKEY_LOCAL_MACHNE > SYSTEM > Setup > LabConfig > BypassSecureBootCheck = 1
+ 
+sudo mkdir -p /usr/share/vgabios
+sudo cp /YOURPATH/GB203*.rom /usr/share/vgabios
+sudo chmod 644 /usr/share/vgabios/* 
